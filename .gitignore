@@ -1,0 +1,9 @@
+node_modules
+dist
+.vite
+*.local
+
+# 개인 참고 문서 (코드 저장소에 불필요)
+*.pdf
+*.docx
+*.pptx

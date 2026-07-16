@@ -1,0 +1,1270 @@
+/*
+  디자인 토큰 + 공통 컴포넌트.
+
+  톤앤매너 원칙 (헬스케어/데이터 기업 대상):
+  - 뉴트럴(화이트/쿨 그레이)을 베이스로 두고, 포인트 컬러는 블루 1개만 사용한다.
+  - 색은 장식이 아니라 정보 위계를 만드는 데만 쓴다
+    (강조·CTA·타임라인 마커 등 '읽는 순서'를 안내하는 지점).
+  - 네이비/딥블루는 [WHY-INTERACTIVE] 밤하늘 테마에 한해 예외적으로 허용하며,
+    해당 컨테이너 밖으로 번지지 않도록 스코프를 제한한다.
+*/
+
+:root {
+  /* ===== 원시 팔레트 ===== */
+
+  /* 뉴트럴 — 블루 포인트와 어울리도록 살짝 쿨 톤 */
+  --gray-0: #ffffff;
+  --gray-50: #f6f8fa;
+  --gray-100: #eceff3;
+  --gray-200: #dfe3e9;
+  --gray-300: #c6ccd6;
+  --gray-400: #9aa3b2;
+  --gray-500: #6b7484;
+  --gray-600: #4d5566;
+  --gray-700: #363d4d;
+  --gray-800: #232936;
+  --gray-900: #12161f;
+
+  /* 포인트 컬러 — 신뢰/데이터 인상의 블루 */
+  --blue-50: #eef4ff;
+  --blue-100: #dbe6fe;
+  --blue-500: #2f6df6;
+  --blue-600: #1d5ae0;
+  --blue-700: #1747b0;
+
+  /* 밤하늘 — [WHY-INTERACTIVE] 전용 (예외) */
+  --navy-900: #0a1329;
+  --navy-800: #0f1d3d;
+  --navy-700: #1b2c54;
+  --star: #e8eeff;
+  --star-dim: #9db4f0;
+
+  /* ===== 시맨틱 컬러 ===== */
+  --c-bg: var(--gray-0);
+  --c-bg-alt: var(--gray-50);
+  --c-surface: var(--gray-0);
+  --c-text: var(--gray-900);
+  --c-text-muted: var(--gray-600);
+  --c-text-subtle: var(--gray-500);
+  --c-border: var(--gray-200);
+  --c-border-strong: var(--gray-300);
+  --c-accent: var(--blue-600);
+  --c-accent-hover: var(--blue-700);
+  --c-accent-soft: var(--blue-50);
+  --c-accent-contrast: var(--gray-0);
+
+  /* ===== 타이포그래피 ===== */
+  --font-base: 'Pretendard Variable', Pretendard, system-ui, -apple-system,
+    'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+
+  /*
+    위계 5단: display > h2 > h3 > body > caption
+    한글 본문은 16px 아래로 내려가지 않게 clamp 하한을 16px로 고정한다.
+  */
+  --fs-display: clamp(32px, 4.4vw, 52px);
+  --fs-h2: clamp(26px, 3vw, 40px);
+  --fs-h3: clamp(18px, 1.5vw, 22px);
+  --fs-lead: clamp(18px, 1.7vw, 24px);
+  --fs-body: clamp(16px, 1.05vw, 17px);
+  --fs-caption: 14px;
+  --fs-label: 12px;
+
+  /* 한글은 자간이 넓어 보이므로 제목에 약간의 음수 자간을 준다 */
+  --ls-title: -0.02em;
+  --ls-label: 0.08em;
+
+  --lh-title: 1.3;
+  --lh-body: 1.75; /* 한글 가독성 우선 */
+  --lh-tight: 1.4;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ===== 레이아웃 ===== */
+  --container-max: 1200px;
+  --gutter-mobile: 20px;
+  --gutter-desktop: 48px;
+  --section-pad-y-mobile: 72px;
+  --section-pad-y-desktop: 128px;
+  --nav-height: 56px;
+
+  /* ===== 형태 ===== */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(18, 22, 31, 0.04),
+    0 1px 3px rgba(18, 22, 31, 0.06);
+  --shadow-md: 0 2px 4px rgba(18, 22, 31, 0.04),
+    0 8px 20px rgba(18, 22, 31, 0.06);
+
+  --focus-ring: 0 0 0 3px rgba(47, 109, 246, 0.35);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 앵커 스크롤 시 고정 헤더에 제목이 가리지 않도록 보정 */
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  word-break: keep-all; /* 한글 단어 중간에서 줄바꿈되지 않도록 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* 공통 포커스 표시 — 키보드 사용자 기준 */
+a:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 레이아웃 프리미티브 ---------- */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter-mobile);
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: var(--gutter-desktop);
+  }
+}
+
+/* 12칼럼 그리드 — 섹션 내부 배치용 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+  }
+}
+
+/* ---------- 섹션 공통 ---------- */
+
+.section {
+  padding-block: var(--section-pad-y-mobile);
+  scroll-margin-top: var(--nav-height);
+  /*
+    섹션 구분은 배경 교차(--c-bg / --c-bg-alt)가 담당한다.
+    골격 단계의 점선 구분선은 톤앤매너 확정과 함께 제거했다.
+  */
+}
+
+/*
+  마지막 섹션은 뷰포트보다 짧으면 페이지 끝에 닿아 앵커가 상단까지 스크롤되지
+  못하므로, 최소 높이를 확보해 #contact 앵커가 nav 바로 아래에 안착하게 한다.
+*/
+.section:last-child {
+  min-height: calc(100vh - var(--nav-height));
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-block: var(--section-pad-y-desktop);
+  }
+}
+
+.section--alt {
+  background: var(--c-bg-alt);
+}
+
+/* 위계 최하단(라벨/캡션) — 골격 단계의 섹션 태그 표시용 */
+.section__label {
+  margin: 0 0 12px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-text-subtle);
+}
+
+/* 위계 2단 — 섹션 제목 */
+.section__title {
+  margin: 0 0 16px;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-bold);
+  color: var(--c-text);
+}
+
+/* 위계 4단 — 본문 */
+.section__body {
+  margin: 0;
+  color: var(--c-text-muted);
+  line-height: var(--lh-body);
+}
+
+/* ---------- 공통 컴포넌트 ---------- */
+
+/*
+  .card — 프레임워크 / 자격증 / 보조 프로젝트 카드가 공유하는 표면.
+  반복되던 border·radius·padding 선언을 하나로 통일했다.
+*/
+.card {
+  height: 100%;
+  padding: 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 24px;
+  }
+}
+
+.card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--c-text);
+}
+
+/* .chip — Hero 역량 태그와 자격증 축약 표기가 공유하는 알약형 라벨 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+/* 좁은 칸 안에 여러 개를 나열할 때 쓰는 작은 변형 (검증 지표 태그 등) */
+.chip--sm {
+  padding: 3px 8px;
+  font-size: var(--fs-label);
+  line-height: 1.5;
+}
+
+/* .btn — 버튼 공통. 지금은 Hero CTA 하나지만 토큰으로 통일해 둔다. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px; /* 터치 타겟 */
+  padding: 12px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn--primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-contrast);
+}
+
+.btn--primary:hover {
+  background: var(--c-accent-hover);
+  border-color: var(--c-accent-hover);
+}
+
+/* 카드/블록 내부 요점 나열 — 여러 섹션이 공유 */
+.bullet-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--c-text-muted);
+}
+
+.bullet-list li {
+  margin-top: 6px;
+}
+
+/* 콘텐츠가 들어갈 자리를 시각적으로 표시하는 플레이스홀더 박스 */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  margin-top: 32px;
+  padding: 24px;
+  background: var(--c-bg-alt);
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--c-text-subtle);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+/* 카드(흰 표면) 안의 플레이스홀더는 배경을 한 단계 더 눌러 구분 */
+.card .placeholder {
+  background: var(--gray-100);
+}
+
+/* ---------- [SEC-1-HERO] ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden; /* 배경 레이어가 섹션 밖으로 나가지 않도록 */
+}
+
+/* 배경/비주얼 레이어 — 지금은 빈 컨테이너, STAGE 후반에 채움 */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero__grid {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+}
+
+/* 모바일·태블릿: 소개 다음에 타임라인 (세로 스택) */
+.hero__content {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0; /* 그리드 아이템이 콘텐츠 폭에 밀려 넘치지 않도록 */
+}
+
+.hero__visual {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+/*
+  2열 배치는 1024px 부터.
+  768px 대에서 나누면 타임라인 칼럼이 260px 안팎으로 눌려 노드 터치 타겟이
+  44px 아래로 떨어진다(태블릿도 터치 기기다). 그 구간까지는 세로로 쌓는다.
+*/
+@media (min-width: 1024px) {
+  .hero__grid {
+    row-gap: 0;
+  }
+
+  /* 좌우 6:6 — 카피와 타임라인이 시각적으로 균형을 이루도록 */
+  .hero__content {
+    grid-column: 1 / 7;
+    gap: 40px;
+  }
+
+  .hero__visual {
+    grid-column: 7 / -1;
+    margin-top: 0;
+  }
+}
+
+/* 위계 1단 — 페이지에서 가장 큰 활자 */
+.hero__title {
+  margin-bottom: 8px;
+  font-size: var(--fs-display);
+}
+
+.hero__role {
+  margin: 0;
+  color: var(--c-text-muted);
+}
+
+/* 위계 3단 — 포지셔닝 리드 문장 */
+.hero__positioning-text {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--c-text);
+}
+
+.hero__tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 모바일에서는 CTA를 전체 너비로 */
+.hero__cta-button {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .hero__cta-button {
+    width: auto;
+  }
+}
+
+/* ---------- [SEC-2-SIGNATURE-PROJECT] ---------- */
+
+/* 하위 블록 세로 흐름 */
+.proj {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  margin-top: 32px;
+}
+
+@media (min-width: 768px) {
+  .proj {
+    gap: 88px;
+  }
+}
+
+/* 위계 3단 — 블록 제목 */
+.proj__block-title {
+  margin: 0 0 12px;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+/* 제목 아래 부제 — "무엇을 비교해 무엇을 제안했는지"를 한 줄로 요약 */
+.proj__subtitle {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-title);
+  color: var(--c-text-muted);
+}
+
+/* ----- [PROJ-INTRO] ----- */
+
+/* 문제 정의 한 줄 — 본문보다 한 단 위 */
+.proj__lead {
+  margin: 0 0 16px;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-medium);
+  color: var(--c-text);
+}
+
+/* 본인 역할 — JD 연결 지점이므로 포인트 컬러 배경으로 들어올린다 */
+.proj__role {
+  margin: 24px 0 0;
+  padding: 16px 20px;
+  background: var(--c-accent-soft);
+  border-radius: var(--radius-sm);
+  color: var(--c-text-muted);
+}
+
+.proj__role-key {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: var(--fw-semibold);
+  color: var(--c-accent-hover);
+}
+
+/* ----- [PROJ-RESEARCH] ----- */
+
+.proj__research-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .proj__research-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+.proj__research-label {
+  margin: 0 0 8px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  color: var(--c-accent);
+}
+
+.proj__research-body {
+  margin: 0;
+  color: var(--c-text-muted);
+}
+
+/* 출처·기준 시점 — 사실(본문)과 근거 출처를 시각적으로 분리한다 */
+.proj__research-source {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-label);
+  line-height: 1.5;
+  color: var(--c-text-subtle);
+}
+
+/* ----- [PROJ-FRAMEWORK] SWOT → STP → BM 3단 구획 ----- */
+
+.proj__framework {
+  display: grid;
+  grid-template-columns: 1fr; /* 모바일: 세로 스택 */
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: framework;
+}
+
+@media (min-width: 768px) {
+  .proj__framework {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+.proj__framework-item {
+  position: relative;
+}
+
+/* 단계 사이 진행 방향(→) 표시 — 데스크탑에서만 */
+@media (min-width: 768px) {
+  .proj__framework-item + .proj__framework-item::before {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    left: -16px;
+    transform: translate(-50%, -50%);
+    color: var(--c-border-strong);
+    font-size: var(--fs-caption);
+  }
+}
+
+/* 단계 순서를 드러내는 포인트 컬러 — 장식이 아니라 위계 표시 */
+.proj__framework-label {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.proj__framework-label + .card__title {
+  margin-top: 6px;
+}
+
+/* ----- [PROJ-POSITIONING-QUOTE] 전략 결론 인용구 ----- */
+
+/* 전략 결론 — 포인트 컬러 라인으로 본문 흐름에서 들어올린다 */
+.proj__quote {
+  margin: 16px 0 0;
+  padding: 24px 0 24px 20px;
+  border-left: 3px solid var(--c-accent);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-medium);
+  color: var(--c-text);
+}
+
+@media (min-width: 768px) {
+  .proj__quote {
+    padding-left: 32px;
+  }
+}
+
+/* 제안한 서비스명 — 본문과 분리해 한 줄로 세운다 */
+.proj__quote-name {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  color: var(--c-accent);
+}
+
+/* ----- [PROJ-ROADMAP] 단기/중기/장기 가로 3단 타임라인 ----- */
+
+.proj__roadmap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr; /* 모바일: 세로 스택 */
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .proj__roadmap {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  /* 타임라인 축 — 가로선. 마커 중심(y=5)과 같은 높이에 놓는다. */
+  .proj__roadmap::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--c-border-strong);
+  }
+}
+
+.proj__phase {
+  position: relative;
+  padding-left: 24px; /* 모바일: 세로 축 마커 공간 */
+}
+
+/*
+  데스크탑에서는 마커를 축 위에 올리고 그 아래에서 본문을 시작한다.
+  축 공간은 .proj__roadmap 이 아니라 각 단계가 직접 확보해야
+  마커(.proj__phase 기준 절대배치)가 축과 같은 높이에 정렬된다.
+*/
+@media (min-width: 768px) {
+  .proj__phase {
+    padding-top: 28px;
+    padding-left: 0;
+  }
+}
+
+/* 모바일에서는 각 단계 왼쪽에 세로 축을 그린다 */
+.proj__phase::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 4px;
+  width: 1px;
+  height: calc(100% + 24px);
+  background: var(--c-border);
+}
+
+.proj__phase:last-child::before {
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  .proj__phase::before {
+    display: none;
+  }
+}
+
+/* 타임라인 마커 — 포인트 컬러로 진행 지점을 짚어준다 */
+.proj__phase-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c-accent);
+  border-radius: 50%;
+  background: var(--c-bg-alt);
+}
+
+
+.proj__phase-card {
+  padding-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .proj__phase-card {
+    padding-top: 0;
+  }
+}
+
+.proj__phase-term {
+  margin: 0;
+  font-size: 16px;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+/* 기간 표기 — 단계명 옆 보조 정보 */
+.proj__phase-period {
+  margin-left: 8px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: var(--c-text-subtle);
+}
+
+.proj__phase-body {
+  margin: 8px 0 0;
+  color: var(--c-text-muted);
+}
+
+/* 단계별 검증 지표 */
+.proj__phase-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ----- [PROJ-SILVIA-CONNECTION] ----- */
+
+.proj__connection {
+  padding: 24px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 768px) {
+  .proj__connection {
+    padding: 28px 32px;
+  }
+}
+
+.proj__connection-text {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-title);
+  color: var(--c-text);
+}
+
+/* ---------- [SEC-3-WHY-SILVIA] ---------- */
+
+/* 별자리는 [SEC-1-HERO] 로 옮겨, 이 섹션은 텍스트만 남는다 */
+.why {
+  margin-top: 40px;
+}
+
+/* 본문 길이가 길어 한 줄이 지나치게 늘어나지 않도록 폭을 제한한다 */
+.why__text {
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* 위계 3단 — 블록 제목 */
+.why__block-title {
+  margin: 0 0 12px;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+/* ---------- [HERO-VISUAL] 경력 타임라인 (별자리) ---------- */
+
+/*
+  밤하늘 테마 — 네이비/딥블루 예외 구역.
+  네이비는 이 프레임 안에서만 쓰고, 바깥 섹션은 뉴트럴 베이스를 유지한다.
+*/
+.constellation__frame {
+  position: relative;
+  /* 세로로 쌓이는 구간에서 캔버스가 과하게 넓어지지 않도록 */
+  max-width: 460px;
+  padding: 12px;
+  border: 1px solid var(--navy-700);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(
+      120% 100% at 70% 0%,
+      var(--navy-700) 0%,
+      var(--navy-800) 45%,
+      var(--navy-900) 100%
+    );
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.constellation__canvas {
+  display: block;
+  width: 100%;
+  height: auto; /* viewBox 비율 유지 */
+}
+
+/* ----- 연결선 ----- */
+
+.constellation__line {
+  stroke: var(--star-dim);
+  stroke-width: 2;
+  stroke-linecap: round;
+  /* 그어지는 애니메이션 — 선 길이를 인라인 변수로 받는다 */
+  stroke-dasharray: var(--line-length);
+  stroke-dashoffset: var(--line-length);
+  animation: constellation-draw 0.45s ease forwards;
+}
+
+@keyframes constellation-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+  앞으로의 구간(Sip Sap → 실비아헬스)은 점선.
+  stroke-dasharray 를 점선 패턴에 쓰므로 그어지는 애니메이션은 걸 수 없다.
+  대신 부드럽게 떠오르게 해서 '아직 오지 않은 구간'이라는 인상을 준다.
+*/
+.constellation__line--dashed {
+  stroke-dasharray: 5 6;
+  stroke-dashoffset: 0;
+  stroke-width: 1.5;
+  opacity: 0.75;
+  animation: constellation-fade 0.5s ease forwards;
+}
+
+@keyframes constellation-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.75;
+  }
+}
+
+/* ----- 별 노드 ----- */
+
+/*
+  투명 터치 영역 — 보이지는 않지만 포인터는 받는다.
+  fill: none 이면 이벤트를 받지 못하므로 transparent 를 쓴다.
+*/
+.constellation__hit {
+  fill: transparent;
+}
+
+.constellation__dot {
+  fill: var(--star);
+  stroke: var(--star-dim);
+  stroke-width: 1.5;
+  transition: fill 0.2s ease;
+}
+
+.constellation__order {
+  fill: var(--star-dim);
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+}
+
+/* 각 노드에 대응하는 커리어 포인트 */
+.constellation__name {
+  fill: var(--star);
+  font-size: 12px;
+  font-weight: var(--fw-medium);
+}
+
+/*
+  노드는 모두 클릭할 수 있다.
+  선택되지 않은 노드도 '누를 수 있다'는 인상을 주도록 충분히 밝게 둔다.
+*/
+.constellation__star {
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+
+.constellation__star:hover,
+.constellation__star--selected {
+  opacity: 1;
+}
+
+/* 아직 오지 않은 지점 — 속이 빈 원 + 이중 테두리 */
+.constellation__star--upcoming .constellation__dot {
+  fill: var(--navy-900);
+  stroke: var(--star);
+  stroke-width: 2;
+}
+
+.constellation__outer {
+  fill: none;
+  stroke: var(--star-dim);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.constellation__star--upcoming .constellation__order {
+  fill: var(--star);
+  font-weight: var(--fw-bold);
+}
+
+/* 선택된 노드를 감싸는 빛 효과 */
+.constellation__glow {
+  fill: none;
+  stroke: var(--star);
+  stroke-width: 1.5;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: constellation-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes constellation-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.2;
+  }
+}
+
+.constellation__star:focus {
+  outline: none;
+}
+
+.constellation__star:focus-visible .constellation__dot {
+  stroke: var(--star);
+  stroke-width: 3;
+}
+
+/* ----- 타임라인 하단 ----- */
+
+.constellation__headline {
+  margin: 16px 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-tight);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+/*
+  선택된 노드의 이야기.
+  설명 길이가 노드마다 달라 높이가 출렁이면 아래 요소가 밀리므로
+  가장 긴 설명 기준으로 최소 높이를 확보한다.
+*/
+.constellation__detail {
+  margin-top: 12px;
+  min-height: 132px;
+}
+
+@media (min-width: 1024px) {
+  .constellation__detail {
+    min-height: 148px;
+  }
+}
+
+.constellation__detail-name {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.constellation__detail-title {
+  margin: 4px 0 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+.constellation__detail-desc {
+  margin: 8px 0 0;
+  font-size: var(--fs-caption);
+  line-height: 1.7;
+  color: var(--c-text-muted);
+}
+
+.constellation__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border);
+}
+
+.constellation__hint {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-tight);
+  color: var(--c-text-subtle);
+}
+
+.constellation__reset {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  color: var(--c-text-muted);
+  cursor: pointer;
+}
+
+.constellation__reset:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+/* 애니메이션을 원치 않는 사용자에게는 결과만 즉시 보여준다 */
+@media (prefers-reduced-motion: reduce) {
+  .constellation__line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .constellation__line--dashed {
+    animation: none;
+    opacity: 0.75;
+  }
+
+  .constellation__glow {
+    animation: none;
+  }
+}
+
+/* ---------- [SEC-4-CREDENTIALS] ---------- */
+
+.cred {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  margin-top: 40px;
+}
+
+@media (min-width: 768px) {
+  .cred {
+    gap: 72px;
+  }
+}
+
+/* 위계 3단 — 블록 제목 */
+.cred__block-title {
+  margin: 0 0 16px;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+/* ----- [CRED-CERTS] 강조 3개 ----- */
+
+.cred__certs-key {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .cred__certs-key {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+/* ----- [CRED-EXPERIENCE] ----- */
+
+.cred__exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+
+.cred__exp-meta {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--c-text-subtle);
+}
+
+/* 강조 자격증은 포인트 컬러 상단 라인으로 축약 표기와 위계를 가른다 */
+.cred__cert-card {
+  border-top: 3px solid var(--c-accent);
+}
+
+.cred__cert-date {
+  margin: 6px 0 0;
+  font-size: var(--fs-caption);
+  color: var(--c-text-subtle);
+}
+
+.cred__cert-note {
+  margin: 12px 0 0;
+  color: var(--c-text-muted);
+}
+
+/* ----- [CRED-CERTS] 축약 표기 ----- */
+
+.cred__certs-minor {
+  margin-top: 24px;
+}
+
+.cred__certs-minor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ----- [CRED-SIDE-PROJECTS] ----- */
+
+.cred__side-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .cred__side-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
+
+.cred__side-meta {
+  margin: 6px 0 12px;
+  font-size: var(--fs-caption);
+  color: var(--c-text-subtle);
+}
+
+.cred__side-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--c-accent);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+.cred__side-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- [SEC-5-CONTACT] ---------- */
+
+.contact__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .contact__list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+.contact__label {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: var(--fw-semibold);
+  color: var(--c-text);
+}
+
+.contact__lead {
+  margin-top: 8px;
+  max-width: 46ch;
+}
+
+.contact__value {
+  color: var(--c-accent);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact__value:hover {
+  text-decoration: underline;
+}
+
+/* 실제 값 삽입 전 상태 — 최종 검수 시 교체 */
+.contact__pending {
+  margin: 0;
+  color: var(--c-text-subtle);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- 스켈레톤 네비게이션 ---------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--c-bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.nav__list {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.nav__link {
+  display: inline-block;
+  padding: 4px 2px;
+  color: var(--c-text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.nav__link:hover,
+.nav__link:focus-visible {
+  color: var(--c-accent);
+}
