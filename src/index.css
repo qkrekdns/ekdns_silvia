@@ -765,26 +765,125 @@ button:focus-visible {
 
 /* ---------- [SEC-3-WHY-SILVIA] ---------- */
 
-/* 별자리는 [SEC-1-HERO] 로 옮겨, 이 섹션은 텍스트만 남는다 */
-.why {
-  margin-top: 40px;
+/* 제목 아래 두 줄바꿈 지점 — 데스크톱에서만 의도한 위치에서 끊는다 */
+.why__title-break {
+  display: none;
 }
 
-/* 본문 길이가 길어 한 줄이 지나치게 늘어나지 않도록 폭을 제한한다 */
-.why__text {
-  max-width: 68ch;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+@media (min-width: 768px) {
+  .why__title-break {
+    display: inline;
+  }
 }
 
-/* 위계 3단 — 블록 제목 */
-.why__block-title {
+/* ----- 카드 3개 ----- */
+
+.why__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .why__cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  /* 3번째 카드는 다음 줄에서 전체 폭을 차지해 2열 + 1열로 정렬한다 */
+  .why__cards > li:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .why__cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .why__cards > li:last-child {
+    grid-column: auto;
+  }
+}
+
+.why__card {
+  height: 100%;
+  padding: 24px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .why__card {
+    padding: 28px;
+  }
+}
+
+.why__card-label {
+  margin: 0 0 10px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-label);
+  color: var(--c-accent);
+}
+
+.why__card-title {
   margin: 0 0 12px;
   font-size: var(--fs-h3);
   line-height: var(--lh-tight);
   letter-spacing: var(--ls-title);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-bold);
+  color: var(--c-text);
+}
+
+.why__card-body {
+  margin: 12px 0 0;
+  color: var(--c-text-muted);
+  line-height: var(--lh-body);
+}
+
+.why__card-body:first-of-type {
+  margin-top: 0;
+}
+
+/* 출처 — 본문과 시각적으로 분리하되, 읽기 어렵지 않은 크기·색을 쓴다 */
+.why__card-source {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--c-text-muted);
+}
+
+/* ----- 마무리 문장 ----- */
+
+.why__closing {
+  margin-top: 40px;
+  padding: 24px 28px;
+  background: var(--c-accent-soft);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--radius-sm);
+}
+
+@media (min-width: 768px) {
+  .why__closing {
+    margin-top: 48px;
+    padding: 28px 36px;
+  }
+}
+
+.why__closing-text {
+  margin: 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-title);
+  font-weight: var(--fw-medium);
   color: var(--c-text);
 }
 
@@ -829,6 +928,11 @@ button:focus-visible {
   animation: constellation-draw 0.45s ease forwards;
 }
 
+/* 지나온 구간 — 실선. 기본 .constellation__line 과 동일하지만 의미를 명시한다 */
+.constellation__line--past {
+  stroke: var(--star-dim);
+}
+
 @keyframes constellation-draw {
   to {
     stroke-dashoffset: 0;
@@ -840,7 +944,7 @@ button:focus-visible {
   stroke-dasharray 를 점선 패턴에 쓰므로 그어지는 애니메이션은 걸 수 없다.
   대신 부드럽게 떠오르게 해서 '아직 오지 않은 구간'이라는 인상을 준다.
 */
-.constellation__line--dashed {
+.constellation__line--future {
   stroke-dasharray: 5 6;
   stroke-dashoffset: 0;
   stroke-width: 1.5;
@@ -857,6 +961,15 @@ button:focus-visible {
   }
 }
 
+/* 드래그 중 손끝을 따라오는 미리보기 선 — 다음 점에 닿기 전까지 표시된다 */
+.constellation__line--preview {
+  stroke: var(--star);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+  opacity: 0.85;
+}
+
 /* ----- 별 노드 ----- */
 
 /*
@@ -865,16 +978,17 @@ button:focus-visible {
 */
 .constellation__hit {
   fill: transparent;
+  touch-action: none;
 }
 
-.constellation__dot {
+.constellation__node {
   fill: var(--star);
   stroke: var(--star-dim);
   stroke-width: 1.5;
   transition: fill 0.2s ease;
 }
 
-.constellation__order {
+.constellation__marker {
   fill: var(--star-dim);
   font-size: 11px;
   font-weight: var(--fw-medium);
@@ -899,25 +1013,59 @@ button:focus-visible {
 }
 
 .constellation__star:hover,
-.constellation__star--selected {
+.constellation__star--selected,
+.constellation__star--next {
   opacity: 1;
 }
 
-/* 아직 오지 않은 지점 — 속이 빈 원 + 이중 테두리 */
-.constellation__star--upcoming .constellation__dot {
-  fill: var(--navy-900);
+/* 지금 드래그를 시작할 수 있는 점 — 손으로 끄는 동작임을 알린다 */
+.constellation__star--origin {
+  cursor: grab;
+  opacity: 1;
+}
+
+.constellation__star--origin:active {
+  cursor: grabbing;
+}
+
+/* 다음 차례 점의 파선 링 — 여기로 이어야 한다는 표시 */
+.constellation__next-ring {
+  fill: none;
   stroke: var(--star);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: constellation-next-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes constellation-next-pulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.3;
+  }
+}
+
+/* 아직 오지 않은 지점 — 속이 빈 원 + 파란 이중 테두리 */
+.constellation__star--upcoming .constellation__node {
+  fill: var(--navy-900);
+  stroke: var(--c-accent);
   stroke-width: 2;
 }
 
-.constellation__outer {
+.constellation__future-ring {
   fill: none;
-  stroke: var(--star-dim);
+  stroke: var(--c-accent);
   stroke-width: 1;
   opacity: 0.7;
 }
 
-.constellation__star--upcoming .constellation__order {
+.constellation__star--upcoming .constellation__marker {
   fill: var(--star);
   font-weight: var(--fw-bold);
 }
@@ -948,7 +1096,7 @@ button:focus-visible {
   outline: none;
 }
 
-.constellation__star:focus-visible .constellation__dot {
+.constellation__star:focus-visible .constellation__node {
   stroke: var(--star);
   stroke-width: 3;
 }
@@ -1045,13 +1193,19 @@ button:focus-visible {
     stroke-dashoffset: 0;
   }
 
-  .constellation__line--dashed {
+  .constellation__line--future {
     animation: none;
     opacity: 0.75;
   }
 
   .constellation__glow {
     animation: none;
+  }
+
+  .constellation__next-ring {
+    animation: none;
+    transform: scale(1.1);
+    opacity: 0.7;
   }
 }
 
