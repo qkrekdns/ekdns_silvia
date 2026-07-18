@@ -17,9 +17,6 @@ const TAGS = [
 export default function Hero() {
   return (
     <section id="hero" className="section hero">
-      {/* 배경/비주얼 레이어 */}
-      <div className="hero__bg" aria-hidden="true" />
-
       <div className="container">
         <div className="grid hero__grid">
           <div className="hero__content">
@@ -52,7 +49,7 @@ export default function Hero() {
             <div className="hero__cta">
               <a
                 className="btn btn--primary hero__cta-button"
-                href="#signature-project"
+                href="#kiznote-problem"
               >
                 핵심 프로젝트 보기
               </a>
